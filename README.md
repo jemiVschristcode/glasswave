@@ -61,6 +61,18 @@ Ou directement :
 
 Au premier démarrage, Glasswave crée sa base de données dans `~/.local/share/glasswave/` et propose de choisir un dossier musical. Le choix du dossier et le scan sont aussi accessibles depuis le rail gauche.
 
+## Paquet Debian (.deb)
+
+Le workflow GitHub Actions construit un paquet Debian autonome avec PyInstaller à chaque push sur `main`. Le fichier `.deb` est téléchargeable dans les artefacts du workflow (conservés 30 jours). Pour une Release GitHub permanente, poussez un tag de version, par exemple `v1.0.0` ; le workflow joint alors le paquet à la Release.
+
+Après téléchargement, installez-le ainsi :
+
+```bash
+sudo apt install ./glasswave_1.0.0_amd64.deb
+```
+
+Le paquet inclut l'application et ses dépendances Python/Qt embarquées ; APT installe les bibliothèques système requises pour l'affichage et l'audio. Le script `packaging/build_deb.sh` permet aussi de produire le paquet sur Debian/Kali avec `dpkg-deb` et PyInstaller installés.
+
 ## Structure
 
 ```text
@@ -73,6 +85,11 @@ glasswave/
   player.py         # Contrôles Qt Multimedia
   theme.py          # Palette et styles Qt
   window.py         # Interface desktop
+packaging/
+  build_deb.sh      # Construction du paquet .deb
+  launcher.py       # Point d'entrée PyInstaller
+.github/workflows/
+  build-deb.yml     # Build CI et publication de la Release
 install_kali.sh
 run.sh
 requirements.txt

@@ -1,0 +1,62 @@
+name: Build Debian package
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dpkg-dev libgl1 libegl1 libdbus-1-3 \
+            libxkbcommon-x11-0 libxcb-cursor0 libasound2t64 libpulse0
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller
+
+      - name: Build .deb
+        run: |
+          VERSION="$(python -c 'from glasswave import __version__; print(__version__)')"
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          fi
+          chmod +x packaging/build_deb.sh
+          ./packaging/build_deb.sh "$VERSION"
+
+      - name: Upload .deb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: glasswave-debian-package
+          path: build/packages/*.deb
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub release asset
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PACKAGE="$(find build/packages -maxdepth 1 -name '*.deb' -print -quit)"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$PACKAGE" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$PACKAGE" \
+              --title "Glasswave $GITHUB_REF_NAME" --generate-notes
+          fi
