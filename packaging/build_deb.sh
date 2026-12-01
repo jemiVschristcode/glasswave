@@ -59,7 +59,7 @@ Section: sound
 Priority: optional
 Architecture: $ARCH
 Maintainer: jemiVschristcode <jemiVschristcode@users.noreply.github.com>
-Depends: libasound2, libdbus-1-3, libegl1, libfontconfig1, libgl1, libglib2.0-0, libpulse0, libxcb-cursor0, libxcb-icccm4, libxcb-keysyms1, libxcb-randr0, libxcb-render-util0, libxcb-xinerama0, libx11-6, libx11-xcb1, libxcb1, libxext6, libxrender1, libxi6, libsm6, libice6, libxkbcommon-x11-0, libxkbcommon0
+Depends: libasound2, libdbus-1-3, libegl1, libfontconfig1, libgl1, libglib2.0-0, libpulse0, libva-drm2, libva2, libxcb-cursor0, libxcb-icccm4, libxcb-keysyms1, libxcb-randr0, libxcb-render-util0, libxcb-shape0, libxcb-xinerama0, libx11-6, libx11-xcb1, libxcb1, libxext6, libxrender1, libxi6, libsm6, libice6, libxkbcommon-x11-0, libxkbcommon0
 Description: Lecteur audio desktop local avec interface translucide
  Glasswave lit une bibliothèque audio locale et conserve les favoris
  et les préférences dans une base de données SQLite.
